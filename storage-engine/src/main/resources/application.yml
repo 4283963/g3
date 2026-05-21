@@ -1,0 +1,62 @@
+server:
+  port: 8080
+  tomcat:
+    max-connections: 200
+    max-threads: 100
+    accept-count: 50
+    connection-timeout: 30000
+
+spring:
+  application:
+    name: g3-storage-engine
+
+  elasticsearch:
+    uris: ${ELASTICSEARCH_HOSTS:http://localhost:9200}
+    username: ${ELASTICSEARCH_USERNAME:}
+    password: ${ELASTICSEARCH_PASSWORD:}
+    socket-timeout: 30s
+    connect-timeout: 10s
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKERS:localhost:9092}
+    consumer:
+      group-id: storage-engine
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      max-poll-records: 500
+      properties:
+        spring.json.trusted.packages: "*"
+        max.partition.fetch.bytes: 10485760
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+g3:
+  storage:
+    kafka:
+      topic: ${KAFKA_TOPIC:g3-audit-logs}
+      concurrency: 10
+    retention:
+      days: 90
+    ratelimit:
+      requests-per-second: 1000
+      burst-size: 5000
+      max-concurrent-requests: 50
+    elasticsearch:
+      batch-size: 100
+      max-concurrent-writes: 20
+    max-batch-size: 5000
+    memory-protection:
+      enabled: true
+      max-heap-percent: 80
+
+logging:
+  level:
+    com.g3.storage: INFO
+    org.springframework.data.elasticsearch: DEBUG

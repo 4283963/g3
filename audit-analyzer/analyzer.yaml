@@ -1,0 +1,44 @@
+log_level: info
+
+input:
+  type: ringbuf
+  ring_buffer: /sys/fs/bpf/g3_events
+
+output:
+  storage_url: http://localhost:8080
+  kafka_brokers: localhost:9092
+  kafka_topic: g3-audit-logs
+  batch_size: 100
+  flush_interval: 5
+
+http:
+  max_body_size: 1048576
+  decode_gzip: true
+  decode_deflate: true
+
+sensitive:
+  patterns:
+    - password
+    - token
+    - secret
+    - api[_-]?key
+    - authorization
+  data_types:
+    - credit_card
+    - email
+    - phone
+    - id_card
+  risk_levels:
+    credit_card: high
+    password: high
+    token: medium
+    email: low
+
+api:
+  host: 0.0.0.0
+  port: 9090
+
+blocking:
+  enabled: false
+  probe_api_url: http://localhost:9091
+  default_block_duration: 24h

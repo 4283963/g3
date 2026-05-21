@@ -1,0 +1,51 @@
+# Build artifacts
+*.o
+*.so
+*.a
+*.out
+bin/
+build/
+target/
+dist/
+
+# Go
+vendor/
+*.test
+*.exe
+*.dll
+*.so
+*.dylib
+go.sum
+go.work
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+.mvn/
+mvnw
+mvnw.cmd
+.gradle/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Docker
+.dockerignore
+
+# Config
+*.local
+.env

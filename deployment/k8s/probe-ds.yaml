@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: g3-probe
+  namespace: g3-system
+  labels:
+    app: g3-probe
+spec:
+  selector:
+    matchLabels:
+      app: g3-probe
+  template:
+    metadata:
+      labels:
+        app: g3-probe
+    spec:
+      hostNetwork: true
+      tolerations:
+      - key: node-role.kubernetes.io/master
+        effect: NoSchedule
+      containers:
+      - name: g3-probe
+        image: g3/kernel-ebpf-probe:latest
+        securityContext:
+          privileged: true
+          capabilities:
+            add:
+            - NET_ADMIN
+            - SYS_ADMIN
+            - SYS_RESOURCE
+        volumeMounts:
+        - name: sys-kernel-debug
+          mountPath: /sys/kernel/debug
+        - name: sys-fs-bpf
+          mountPath: /sys/fs/bpf
+        - name: config
+          mountPath: /etc/g3
+        env:
+        - name: G3_PROBE_INTERFACE
+          value: "eth0"
+        - name: G3_PROBE_LOG_LEVEL
+          value: "info"
+      volumes:
+      - name: sys-kernel-debug
+        hostPath:
+          path: /sys/kernel/debug
+      - name: sys-fs-bpf
+        hostPath:
+          path: /sys/fs/bpf
+      - name: config
+        configMap:
+          name: g3-probe-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: g3-probe-config
+  namespace: g3-system
+data:
+  probe.yaml: |
+    interface: eth0
+    target_ports:
+      - 80
+      - 443
+      - 8080
+      - 8443
+    target_cidrs:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+    log_level: info
